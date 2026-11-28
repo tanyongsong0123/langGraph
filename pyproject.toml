@@ -1,0 +1,86 @@
+# =============================================================================
+# [project] —— 项目元信息（定义"这个包叫什么、依赖什么"）
+# =============================================================================
+[project]
+name = "agent" # 包名，pip install 后别的模块用这个名字 import
+version = "0.0.1" # 版本号，语义化版本（主版本.次版本.修订号）
+description = "Starter template for making a new agent LangGraph." # 一句话描述
+authors = [ # 作者列表
+    { name = "William Fu-Hinthorn", email = "13333726+hinthornw@users.noreply.github.com" },
+]
+readme = "README.md" # README 文件路径，PyPI 页面上会渲染它
+license = { text = "MIT" } # 开源协议，MIT 是最宽松的协议之一
+requires-python = ">=3.10" # 要求 Python 版本 >= 3.10（因为用了 typing 新特性）
+dependencies = [ # 运行时依赖——pip install 这个包时自动安装
+    "langgraph>=1.2.14",
+    "python-dotenv>=1.0.1",
+]
+
+# =============================================================================
+# [project.optional-dependencies] —— 可选依赖组，"pip install -e .[dev]" 时安装
+# =============================================================================
+[project.optional-dependencies]
+dev = ["mypy>=1.11.1", "ruff>=0.6.1"] # 开发工具组：只给开发者用，生产环境不需要
+
+# =============================================================================
+# [build-system] —— 构建工具声明（"谁负责把这个包装进环境"）
+# ============================================================================
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"] # 构建这个包需要的工具：setuptools 是打包引擎，wheel 是二进制格式
+build-backend = "setuptools.build_meta" # 指定用 setuptools 的最新 API 来构建
+
+# =============================================================================
+# [tool.setuptools] —— setuptools 的配置（包和目录的映射关系）
+# =============================================================================
+[tool.setuptools]
+packages = ["langgraph.templates.agent", "agent"] # 声明两个包名：一个给模版系统用，一个给用户直接引用用
+[tool.setuptools.package-dir] # 把包名映射到实际的磁盘目录
+"langgraph.templates.agent" = "02_langgraph_use" # "langgraph.templates.agent" 这个包名 → 指向 src/agent/ 目录
+"agent" = "02_langgraph_use" # 同一个物理目录有两个包名，调用者用哪个都行
+
+# =============================================================================
+# [tool.setuptools.package-data] —— 打包时要带上的非 .py 文件
+# =============================================================================
+[tool.setuptools.package-data]
+"*" = ["py.typed"] # 通配符：所有包都包含 py.typed 文件
+
+# =============================================================================
+# [tool.ruff] —— ruff 代码检查工具的规则配置
+# =============================================================================
+[tool.ruff]
+lint.select = [ # 启用哪些检查规则集
+    "E",    # pycodestyle # pycodestyle：代码风格错误（如缩进不对、空格问题）
+    "F",    # pyflakes # pyflakes：逻辑错误（如未使用的变量、未定义的名称）
+    "I",    # isort # isort：import 语句排序（按字母顺序、按来源分组）
+    "D",    # pydocstyle：docstring 规范（函数、类必须有文档字符串）
+    "D401", # First line should be in imperative mood # docstring 第一行必须用命令式语气（"Return..." 而非 "Returns..."）
+    "T201", # Type hints should be used # 禁止使用 print()，防止提交调试代码
+    "UP",   # Unnecessary pass # 不必要的 pass 语句（如"if True: pass"） pyupgrade：提醒你用新版 Python 语法（如用 | 代替 Optional）
+]
+lint.ignore = [
+    "UP006", # 豁免：不强制把 Optional[X] 改成 X | None
+    "UP007", # 豁免：不强制把 Union[X, Y] 改成 X | Y
+    # We actually do want to import from typing_extensions
+    "UP035", # 豁免：允许从 typing_extensions 导入（因为要兼容 Python 3.10 的旧 typing）
+    # Relax the convention by _not_ requiring documentation for every function parameter.
+    "D417", # 豁免：不强制每个参数都有 docstring 描述（太啰嗦了）
+    "E501", # 豁免：不强制每行不超过 88 字符（有些行确实很长）
+]
+[tool.ruff.lint.per-file-ignores]
+# 对 tests/ 目录：豁免 D（docstring）和 UP（新版语法）规则
+# 测试不需要严格文档；测试可能故意用旧语法验证兼容性
+"tests/*" = ["D", "UP"]
+[tool.ruff.lint.pydocstyle]
+convention = "google" # docstring 风格约定：Google 风格（参数用 Args: 标注
+
+# =============================================================================
+# [dependency-groups] —— PEP 735 的新式依赖分组（取代 pip 的 requirements-dev.txt）
+# =============================================================================
+[dependency-groups]
+dev = [  # 开发依赖组——不仅 pip install 用，各工具也读这个字段
+    "anyio>=4.14.2",
+    "langgraph-cli[inmem]>=0.4.14",
+    "mypy>=1.13.0",
+    "pytest>=9.0.3",
+    "ruff>=0.8.2",
+]
