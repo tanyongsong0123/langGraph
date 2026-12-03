@@ -1,9 +1,33 @@
 {
-  "$schema": "https://langgra.ph/schema.json",
-  "dependencies": ["."],
-  "graphs": {
-    "agent": "./02_langgraph_use/07_agent_demo.py:agentx"
+  "__comments": {
+    "整体说明": "LangGraph Platform / langgraph dev 的配置文件，用于告诉 LangGraph CLI 如何加载图、Checkpointer 和运行时环境。",
+    "$schema": "JSON Schema 地址，用于 IDE 自动补全和校验，可保留不必修改。",
+    "dependencies": "Python 依赖声明，['.'] 表示将当前目录（含 pyproject.toml）作为本地包安装。若有外部依赖也写在此处，如 ['langgraph-checkpoint-mysql', 'pymysql']。",
+    "graphs": "注册要暴露给 LangGraph Studio / API 的图对象。键是图的名称（随意取），值是 '文件相对路径:变量名'。",
+    "checkpointer": {
+      "backend": "指定持久化后端，可选值：memory（内存，重启丢失）、sqlite、postgres、mysql、custom（自定义，此时需要 path）。",
+      "path": "当 backend=custom 时，指向你自己实现的 checkpointer 工厂函数：'文件路径:函数名'。该函数必须是 asynccontextmanager。"
+    },
+    "env": "环境变量文件路径，langgraph dev 启动时会自动加载其中的变量（如 API_KEY 等）。",
+    "image_distro": "Docker 基础镜像发行版，本地跑可忽略；部署到 LangGraph Cloud 时可选 wolfi（推荐，体积小）或 default。"
   },
+
+  "$schema": "https://langgra.ph/schema.json",
+
+  "dependencies": ["."],
+
+  "graphs": {
+    "agent": "./02_langgraph_use/07_agent_demo.py:agentx",
+    "langgraph_checkpoint": "./03_langgraph_checkpointer/13_langgraph_checkpoint_demo/graph.py:graph",
+    "langgraph_store": "./04_langgraph_store/07_langgraph_store_demo/graph.py:graph"
+  },
+
+  "checkpointer": {
+    "backend": "custom",
+    "path": "./03_langgraph_checkpointer/13_langgraph_checkpoint_demo/checkpointer.py:get_checkpointer"
+  },
+  "store": { "backend": "custom", "path": "./04_langgraph_store/07_langgraph_store_demo/store.py:get_store" },
   "env": ".env",
+
   "image_distro": "wolfi"
 }
